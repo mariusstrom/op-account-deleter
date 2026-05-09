@@ -156,12 +156,17 @@ examples:
 
   # Interactive tagging scoped to specific vaults:
   %(prog)s --vault Private Family --tag justdeleteme
+
+  # Skip items tagged 'nodelete':
+  %(prog)s --tag justdeleteme --skip-tag nodelete --auto
         """,
     )
     parser.add_argument("--vault",   nargs="+", default=None, metavar="VAULT",
                         help="Limit to one or more vaults (omit for all vaults)")
     parser.add_argument("--tag",     default="delete",
                         help="Base tag to apply; difficulty subtag is added automatically (default: delete)")
+    parser.add_argument("--skip-tag", default=None, metavar="TAG",
+                        help="Skip items that already have this tag (e.g. nodelete)")
     parser.add_argument("--auto",    action="store_true",
                         help="Apply tags and notes without confirmation prompts")
     parser.add_argument("--dry-run", action="store_true",
@@ -183,6 +188,7 @@ examples:
 
     matches = [(item, entry, domain)
                for item in items
+               if not (args.skip_tag and args.skip_tag in (item.get("tags") or []))
                for entry, domain in [find_match(item, jdm_index)]
                if entry]
 
